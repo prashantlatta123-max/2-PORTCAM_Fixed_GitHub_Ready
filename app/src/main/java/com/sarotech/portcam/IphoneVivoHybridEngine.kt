@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import com.google.mediapipe.framework.image.BitmapImageBuilder
+import com.google.mediapipe.framework.image.ByteBufferExtractor
 import com.google.mediapipe.tasks.vision.imagesegmenter.ImageSegmenter
 import java.nio.FloatBuffer
 
@@ -100,11 +101,13 @@ class IphoneVivoHybridEngine(
 
         val mpImage = BitmapImageBuilder(baseColorGraded).build()
         val result = segmenter.segment(mpImage)
-        val masks = result.confidenceMasks().orElse(null) ?: return baseColorGraded
+        val masks = result.confidenceMasks().orElse(null)
+        if (masks == null || masks.isEmpty()) return baseColorGraded
 
-        val bgMaskBuffer: FloatBuffer = masks[0].buffer
-        val maskW = masks[0].width
-        val maskH = masks[0].height
+        val bgMaskImage = masks[0]
+        val maskW = bgMaskImage.width
+        val maskH = bgMaskImage.height
+        val bgMaskBuffer: FloatBuffer = ByteBufferExtractor.extract(bgMaskImage).asFloatBuffer()
 
         val maskPixels = IntArray(maskW * maskH)
         bgMaskBuffer.rewind()
