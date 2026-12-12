@@ -6,6 +6,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,12 +14,38 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,20 +83,18 @@ fun CameraPortraitScreen(
 
     var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
 
-    // Camera Mode & Engine States
     var activeMode by remember { mutableStateOf(CameraMode.PORTRAIT) }
     var blurStrength by remember { mutableFloatStateOf(0.74f) }
     var detailSharpness by remember { mutableFloatStateOf(0.72f) }
     var zoomRatio by remember { mutableFloatStateOf(1.0f) }
     var selectedColorPreset by remember { mutableStateOf(ColorSciencePreset.IPHONE_NATURAL) }
 
-    // DSLR Pro Controls
     var showGrid by remember { mutableStateOf(true) }
     var flashOn by remember { mutableStateOf(false) }
     var exposureEv by remember { mutableIntStateOf(0) }
     var manualExposureEnabled by remember { mutableStateOf(false) }
     var manualIso by remember { mutableIntStateOf(200) }
-    var manualShutterIndex by remember { mutableIntStateOf(2) } // 1/125s default
+    var manualShutterIndex by remember { mutableIntStateOf(2) }
 
     val shutterOptions = remember {
         listOf(
@@ -82,7 +107,6 @@ fun CameraPortraitScreen(
         )
     }
 
-    // Tap-to-Focus Ring & Capture Thumbnail States
     var focusPoint by remember { mutableStateOf<Offset?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -113,7 +137,6 @@ fun CameraPortraitScreen(
             .fillMaxSize()
             .background(Color.Black)
     ) {
-        // 1. Live DSLR Viewfinder
         AndroidView(
             factory = { ctx ->
                 PreviewView(ctx).apply {
@@ -134,7 +157,6 @@ fun CameraPortraitScreen(
                 }
         )
 
-        // 2. Rule of Thirds DSLR Grid Overlay
         if (showGrid) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val strokeColor = Color.White.copy(alpha = 0.22f)
@@ -147,7 +169,6 @@ fun CameraPortraitScreen(
             }
         }
 
-        // 3. Tap-to-Focus Gold Reticle
         focusPoint?.let { pt ->
             Box(
                 modifier = Modifier
@@ -157,7 +178,6 @@ fun CameraPortraitScreen(
             )
         }
 
-        // 4. Top DSLR Bar: Flash, Grid, Brand Pill, EV Quick Adjust
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -183,7 +203,7 @@ fun CameraPortraitScreen(
                 Surface(
                     color = Color(0xFF181B20).copy(alpha = 0.88f),
                     shape = RoundedCornerShape(20.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD54F).copy(alpha = 0.45f))
+                    border = BorderStroke(1.dp, Color(0xFFFFD54F).copy(alpha = 0.45f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -242,7 +262,6 @@ fun CameraPortraitScreen(
             }
         }
 
-        // 5. Bottom Graphical DSLR Control Deck
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
